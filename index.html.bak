@@ -1,0 +1,1161 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>콘텐츠 기획서 만들기</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<style>
+  :root {
+    --primary: #4F46E5;
+    --primary-light: #EEF2FF;
+    --primary-mid: #818CF8;
+    --accent: #10B981;
+    --accent-light: #ECFDF5;
+    --warn: #F59E0B;
+    --warn-light: #FFFBEB;
+    --text: #1E1B4B;
+    --text-sub: #6B7280;
+    --border: #E5E7EB;
+    --bg: #F8F7FF;
+    --white: #FFFFFF;
+    --radius: 16px;
+    --radius-sm: 8px;
+    --shadow: 0 2px 12px rgba(79,70,229,0.08);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+  }
+
+  /* ── HEADER ── */
+  .app-header {
+    background: var(--white);
+    border-bottom: 1px solid var(--border);
+    padding: 1rem 1.5rem;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .app-logo {
+    width: 36px; height: 36px;
+    background: var(--primary);
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px;
+  }
+  .app-title { font-size: 18px; font-weight: 700; color: var(--text); }
+  .app-subtitle { font-size: 13px; color: var(--text-sub); margin-top: 1px; }
+
+  /* ── PROGRESS BAR ── */
+  .progress-wrap {
+    background: var(--white);
+    padding: 1.25rem 1.5rem;
+    border-bottom: 1px solid var(--border);
+  }
+  .progress-steps {
+    display: flex;
+    align-items: center;
+    gap: 0;
+    max-width: 480px;
+    margin: 0 auto;
+  }
+  .step-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    flex: 1;
+    position: relative;
+  }
+  .step-item:not(:last-child)::after {
+    content: '';
+    position: absolute;
+    top: 18px;
+    left: 60%;
+    width: 80%;
+    height: 2px;
+    background: var(--border);
+    transition: background 0.3s;
+  }
+  .step-item.done:not(:last-child)::after { background: var(--primary); }
+  .step-circle {
+    width: 36px; height: 36px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 14px; font-weight: 700;
+    border: 2px solid var(--border);
+    background: var(--white);
+    color: var(--text-sub);
+    transition: all 0.3s;
+    position: relative; z-index: 1;
+  }
+  .step-item.active .step-circle {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: white;
+    box-shadow: 0 0 0 4px rgba(79,70,229,0.15);
+  }
+  .step-item.done .step-circle {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: white;
+  }
+  .step-label {
+    font-size: 11px;
+    color: var(--text-sub);
+    margin-top: 6px;
+    font-weight: 500;
+    text-align: center;
+  }
+  .step-item.active .step-label { color: var(--primary); font-weight: 700; }
+
+  /* ── MAIN CONTENT ── */
+  .main {
+    max-width: 640px;
+    margin: 0 auto;
+    padding: 1.5rem 1rem 6rem;
+  }
+
+  /* ── STEP PANEL ── */
+  .step-panel { display: none; }
+  .step-panel.active { display: block; }
+
+  .step-header {
+    margin-bottom: 1.5rem;
+  }
+  .step-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--primary-light);
+    color: var(--primary);
+    font-size: 12px;
+    font-weight: 700;
+    padding: 4px 12px;
+    border-radius: 99px;
+    margin-bottom: 8px;
+  }
+  .step-heading { font-size: 22px; font-weight: 800; color: var(--text); }
+  .step-desc { font-size: 14px; color: var(--text-sub); margin-top: 4px; line-height: 1.6; }
+
+  /* ── FORM CARD ── */
+  .form-card {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.5rem;
+    margin-bottom: 1rem;
+  }
+
+  .field { margin-bottom: 1.25rem; }
+  .field:last-child { margin-bottom: 0; }
+
+  label {
+    display: block;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--text);
+    margin-bottom: 6px;
+  }
+  label .req { color: var(--primary); margin-left: 2px; }
+  label .optional {
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--text-sub);
+    margin-left: 4px;
+  }
+  .field-hint {
+    font-size: 12px;
+    color: var(--text-sub);
+    margin-bottom: 6px;
+    line-height: 1.5;
+  }
+
+  input[type="text"],
+  input[type="url"],
+  select,
+  textarea {
+    width: 100%;
+    padding: 10px 14px;
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius-sm);
+    font-size: 15px;
+    color: var(--text);
+    background: var(--white);
+    font-family: inherit;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    appearance: none;
+    outline: none;
+  }
+  input:focus, select:focus, textarea:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(79,70,229,0.12);
+  }
+  textarea { resize: vertical; min-height: 90px; line-height: 1.6; }
+  select {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%236B7280' d='M6 8L1 3h10z'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 12px center;
+    padding-right: 36px;
+  }
+
+  /* ── TAG SELECT (콘텐츠 유형) ── */
+  .tag-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .tag-btn {
+    padding: 8px 16px;
+    border: 1.5px solid var(--border);
+    border-radius: 99px;
+    background: var(--white);
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text-sub);
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .tag-btn:hover { border-color: var(--primary-mid); color: var(--primary); }
+  .tag-btn.selected {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: white;
+  }
+  .custom-type-wrap { margin-top: 8px; display: none; }
+  .custom-type-wrap.show { display: block; }
+
+  /* ── TIME PICKER ── */
+  .time-group {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .time-group input[type="number"] {
+    width: 80px;
+    text-align: center;
+    font-size: 18px;
+    font-weight: 700;
+    padding: 8px;
+  }
+  .time-group .time-unit {
+    font-size: 14px;
+    color: var(--text-sub);
+    white-space: nowrap;
+  }
+
+  /* ── EXAMPLE PILLS ── */
+  .example-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 8px;
+  }
+  .ex-pill {
+    font-size: 12px;
+    padding: 4px 10px;
+    background: var(--primary-light);
+    color: var(--primary);
+    border-radius: 99px;
+    cursor: pointer;
+    border: none;
+    font-family: inherit;
+    font-weight: 600;
+    transition: background 0.15s;
+  }
+  .ex-pill:hover { background: #D8D5FB; }
+  .ex-label {
+    font-size: 11px;
+    color: var(--text-sub);
+    font-weight: 500;
+    width: 100%;
+  }
+
+  /* ── LINK ROWS ── */
+  .link-rows { display: flex; flex-direction: column; gap: 8px; }
+  .link-row {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+  }
+  .link-row input { flex: 1; }
+  .del-btn {
+    width: 36px; height: 36px;
+    border: 1.5px solid var(--border);
+    border-radius: 8px;
+    background: white;
+    color: var(--text-sub);
+    font-size: 18px;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+    transition: all 0.15s;
+  }
+  .del-btn:hover { border-color: #EF4444; color: #EF4444; }
+  .add-link-btn {
+    margin-top: 8px;
+    padding: 8px 16px;
+    background: var(--primary-light);
+    color: var(--primary);
+    border: 1.5px dashed var(--primary-mid);
+    border-radius: var(--radius-sm);
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    width: 100%;
+    font-family: inherit;
+    transition: background 0.15s;
+  }
+  .add-link-btn:hover { background: #D8D5FB; }
+
+  /* ── NAV BUTTONS ── */
+  .nav-bar {
+    position: fixed;
+    bottom: 0; left: 0; right: 0;
+    background: var(--white);
+    border-top: 1px solid var(--border);
+    padding: 1rem 1.5rem;
+    display: flex;
+    gap: 10px;
+    justify-content: flex-end;
+    z-index: 100;
+  }
+  .btn-back {
+    padding: 12px 24px;
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: white;
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--text-sub);
+    cursor: pointer;
+    font-family: inherit;
+    transition: all 0.15s;
+  }
+  .btn-back:hover { border-color: var(--primary); color: var(--primary); }
+  .btn-next {
+    padding: 12px 28px;
+    border: none;
+    border-radius: var(--radius-sm);
+    background: var(--primary);
+    font-size: 15px;
+    font-weight: 700;
+    color: white;
+    cursor: pointer;
+    font-family: inherit;
+    transition: all 0.15s;
+    box-shadow: 0 4px 12px rgba(79,70,229,0.3);
+  }
+  .btn-next:hover { background: #4338CA; transform: translateY(-1px); }
+  .btn-next:active { transform: translateY(0); }
+
+  /* ── RESULT CARD ── */
+  #result-panel { display: none; }
+  #result-panel.active { display: block; }
+
+  .result-actions {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 1.5rem;
+    flex-wrap: wrap;
+  }
+  .action-btn {
+    flex: 1;
+    min-width: 120px;
+    padding: 12px 16px;
+    border-radius: var(--radius-sm);
+    border: 1.5px solid var(--border);
+    background: white;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    font-family: inherit;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    transition: all 0.15s;
+    color: var(--text);
+  }
+  .action-btn:hover { border-color: var(--primary); color: var(--primary); }
+  .action-btn.primary-btn {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: white;
+    box-shadow: 0 4px 12px rgba(79,70,229,0.25);
+  }
+  .action-btn.primary-btn:hover { background: #4338CA; }
+
+  /* ── THE CARD (결과물) ── */
+  #plan-card {
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+    font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif;
+  }
+
+  .card-header {
+    background: var(--primary);
+    padding: 1.75rem 1.5rem;
+    color: white;
+  }
+  .card-tag {
+    display: inline-block;
+    background: rgba(255,255,255,0.2);
+    font-size: 11px;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 99px;
+    margin-bottom: 10px;
+    letter-spacing: 0.05em;
+  }
+  .card-title {
+    font-size: 24px;
+    font-weight: 800;
+    line-height: 1.3;
+    margin-bottom: 8px;
+  }
+  .card-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    font-size: 13px;
+    opacity: 0.85;
+  }
+  .card-meta span {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .card-body { padding: 1.5rem; }
+
+  .card-section { margin-bottom: 1.25rem; }
+  .card-section:last-child { margin-bottom: 0; }
+  .section-title {
+    font-size: 11px;
+    font-weight: 800;
+    color: var(--primary);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .section-title::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+  .intro-box {
+    background: var(--primary-light);
+    border-left: 3px solid var(--primary);
+    border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+    padding: 12px 14px;
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--text);
+    line-height: 1.5;
+  }
+  .reason-text {
+    font-size: 14px;
+    color: var(--text-sub);
+    line-height: 1.7;
+  }
+
+  .prep-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .prep-box {
+    background: var(--bg);
+    border-radius: var(--radius-sm);
+    padding: 12px;
+  }
+  .prep-box-title {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--text-sub);
+    margin-bottom: 6px;
+  }
+  .prep-item {
+    font-size: 13px;
+    color: var(--text);
+    padding: 3px 0;
+    display: flex;
+    align-items: flex-start;
+    gap: 6px;
+    line-height: 1.4;
+  }
+  .prep-item::before {
+    content: '·';
+    color: var(--primary);
+    font-weight: 900;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+
+  .link-list { display: flex; flex-direction: column; gap: 4px; }
+  .link-item {
+    font-size: 13px;
+    color: var(--primary);
+    text-decoration: none;
+    padding: 4px 0;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    word-break: break-all;
+  }
+
+  .card-footer {
+    background: var(--bg);
+    border-top: 1px solid var(--border);
+    padding: 12px 1.5rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .card-footer-left { font-size: 11px; color: var(--text-sub); }
+  .card-footer-logo {
+    font-size: 11px;
+    font-weight: 800;
+    color: var(--primary);
+  }
+
+  /* ── QR MODAL ── */
+  .modal-bg {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.5);
+    z-index: 200;
+    align-items: center;
+    justify-content: center;
+    padding: 1rem;
+  }
+  .modal-bg.open { display: flex; }
+  .modal {
+    background: white;
+    border-radius: var(--radius);
+    padding: 2rem;
+    max-width: 320px;
+    width: 100%;
+    text-align: center;
+  }
+  .modal h3 { font-size: 18px; font-weight: 800; margin-bottom: 6px; }
+  .modal p { font-size: 13px; color: var(--text-sub); margin-bottom: 1.25rem; }
+  #qr-canvas { margin: 0 auto 1.25rem; }
+  .modal-close {
+    padding: 10px 24px;
+    background: var(--primary);
+    color: white;
+    border: none;
+    border-radius: var(--radius-sm);
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    font-family: inherit;
+  }
+  .url-box {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 8px 12px;
+    font-size: 11px;
+    color: var(--text-sub);
+    word-break: break-all;
+    margin-bottom: 12px;
+    text-align: left;
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+  .url-box:hover { background: var(--primary-light); }
+  .copy-hint { font-size: 11px; color: var(--accent); font-weight: 600; }
+
+  /* ── TOAST ── */
+  .toast {
+    position: fixed;
+    bottom: 80px;
+    left: 50%;
+    transform: translateX(-50%) translateY(20px);
+    background: var(--text);
+    color: white;
+    padding: 10px 20px;
+    border-radius: 99px;
+    font-size: 14px;
+    font-weight: 600;
+    opacity: 0;
+    pointer-events: none;
+    transition: all 0.3s;
+    z-index: 300;
+    white-space: nowrap;
+  }
+  .toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  /* ── EDIT BUTTON ── */
+  .edit-bar {
+    text-align: center;
+    margin-top: 1rem;
+  }
+  .edit-link {
+    font-size: 13px;
+    color: var(--text-sub);
+    cursor: pointer;
+    text-decoration: underline;
+    background: none;
+    border: none;
+    font-family: inherit;
+  }
+
+  @media (max-width: 480px) {
+    .prep-grid { grid-template-columns: 1fr; }
+    .result-actions { flex-direction: column; }
+    .action-btn { min-width: 0; }
+  }
+</style>
+</head>
+<body>
+
+<header class="app-header">
+  <div class="app-logo">💡</div>
+  <div>
+    <div class="app-title">콘텐츠 기획서 만들기</div>
+    <div class="app-subtitle">내 아이디어를 기획서로 만들어요</div>
+  </div>
+</header>
+
+<div class="progress-wrap">
+  <div class="progress-steps">
+    <div class="step-item active" id="ps-1">
+      <div class="step-circle">1</div>
+      <div class="step-label">기본 정보</div>
+    </div>
+    <div class="step-item" id="ps-2">
+      <div class="step-circle">2</div>
+      <div class="step-label">콘텐츠 소개</div>
+    </div>
+    <div class="step-item" id="ps-3">
+      <div class="step-circle">3</div>
+      <div class="step-label">준비 자료</div>
+    </div>
+    <div class="step-item" id="ps-r">
+      <div class="step-circle">✓</div>
+      <div class="step-label">완성!</div>
+    </div>
+  </div>
+</div>
+
+<main class="main">
+
+  <!-- ── STEP 1 ── -->
+  <div class="step-panel active" id="step-1">
+    <div class="step-header">
+      <div class="step-badge">🗂 1단계</div>
+      <div class="step-heading">기본 정보를 입력해요</div>
+      <div class="step-desc">내가 만들 콘텐츠가 어떤 건지 알려주세요!</div>
+    </div>
+
+    <div class="form-card">
+      <div class="field">
+        <label>콘텐츠 제목 <span class="req">*</span></label>
+        <div class="field-hint">내 콘텐츠의 이름을 정해보세요</div>
+        <input type="text" id="f-title" placeholder="예: 쓰레기 분리수거 도와주는 로봇" maxlength="60">
+        <div class="example-row">
+          <span class="ex-label">✨ 예시 제목을 눌러보세요</span>
+          <button class="ex-pill" onclick="fillEx('f-title', '미세먼지 알려주는 웹 앱')">미세먼지 알림 앱</button>
+          <button class="ex-pill" onclick="fillEx('f-title', '책 읽어주는 로봇 친구')">책 읽어주는 로봇</button>
+          <button class="ex-pill" onclick="fillEx('f-title', '우리 반 급식 투표 앱')">급식 투표 앱</button>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>팀 이름 / 기획자 <span class="req">*</span></label>
+        <input type="text" id="f-team" placeholder="예: 3모둠 / 홍길동">
+      </div>
+
+      <div class="field">
+        <label>콘텐츠 유형 <span class="req">*</span></label>
+        <div class="field-hint">내가 만들 콘텐츠 종류를 골라주세요</div>
+        <div class="tag-group">
+          <button class="tag-btn" onclick="selectType(this, '🤖 로봇')">🤖 로봇</button>
+          <button class="tag-btn" onclick="selectType(this, '💻 웹 앱')">💻 웹 앱</button>
+          <button class="tag-btn" onclick="selectType(this, '✏️ 직접 입력')">✏️ 직접 입력</button>
+        </div>
+        <div class="custom-type-wrap" id="custom-type-wrap">
+          <input type="text" id="f-type-custom" placeholder="콘텐츠 유형을 직접 입력하세요" maxlength="30">
+        </div>
+        <input type="hidden" id="f-type">
+      </div>
+
+      <div class="field">
+        <label>대상 <span class="req">*</span></label>
+        <select id="f-target">
+          <option value="">선택해주세요</option>
+          <option>초등학교 저학년 (1~3학년)</option>
+          <option>초등학교 고학년 (4~6학년)</option>
+          <option>중학생</option>
+          <option>초등학생 전체</option>
+          <option>초등학생 + 중학생</option>
+          <option>누구나</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label>예상 체험 시간 <span class="req">*</span></label>
+        <div class="time-group">
+          <input type="number" id="f-time" min="1" max="999" value="10" style="width:80px">
+          <span class="time-unit">분</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── STEP 2 ── -->
+  <div class="step-panel" id="step-2">
+    <div class="step-header">
+      <div class="step-badge">💬 2단계</div>
+      <div class="step-heading">콘텐츠를 소개해요</div>
+      <div class="step-desc">내 콘텐츠에 대해 친구들에게 설명해주세요!</div>
+    </div>
+
+    <div class="form-card">
+      <div class="field">
+        <label>한 줄 소개 <span class="req">*</span></label>
+        <div class="field-hint">내 콘텐츠를 한 문장으로 설명해보세요</div>
+        <input type="text" id="f-intro" placeholder="예: 쓰레기 사진을 찍으면 어떤 통에 버려야 하는지 알려줘요" maxlength="100">
+        <div class="example-row">
+          <span class="ex-label">✨ 참고 예시</span>
+          <button class="ex-pill" onclick="fillEx('f-intro', '미세먼지 수치를 알려주고 마스크를 써야 할지 알려줘요')">미세먼지 앱</button>
+          <button class="ex-pill" onclick="fillEx('f-intro', '버튼을 누르면 동화책을 읽어주는 귀여운 로봇이에요')">동화 로봇</button>
+          <button class="ex-pill" onclick="fillEx('f-intro', '친구들이 투표해서 오늘 가장 먹고 싶은 급식을 골라요')">급식 투표</button>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>만든 이유 <span class="req">*</span></label>
+        <div class="field-hint">왜 이 콘텐츠를 만들고 싶었나요? 어떤 문제를 해결하고 싶나요?</div>
+        <textarea id="f-reason" placeholder="예: 쓰레기를 분리수거 하는 방법이 헷갈려서 틀리는 경우가 많아요. 사진으로 쉽게 알 수 있으면 좋겠다고 생각했어요."></textarea>
+        <div class="example-row">
+          <span class="ex-label">✨ 아이디어가 필요하다면</span>
+          <button class="ex-pill" onclick="fillEx('f-reason', '주변에서 불편한 점을 발견했어요. 기술로 해결하면 더 편리해질 것 같았어요.')">불편함 해결</button>
+          <button class="ex-pill" onclick="fillEx('f-reason', '친구들이 더 재미있게 배울 수 있는 방법을 만들고 싶었어요.')">재미있는 학습</button>
+          <button class="ex-pill" onclick="fillEx('f-reason', '환경을 지키기 위해 사람들이 쉽게 참여할 수 있도록 돕고 싶어요.')">환경 보호</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── STEP 3 ── -->
+  <div class="step-panel" id="step-3">
+    <div class="step-header">
+      <div class="step-badge">📦 3단계</div>
+      <div class="step-heading">준비 자료를 알려주세요</div>
+      <div class="step-desc">체험자에게 필요한 것들을 알려주세요. 아직 모르면 비워도 돼요!</div>
+    </div>
+
+    <div class="form-card">
+      <div class="field">
+        <label>필요한 준비물 <span class="optional">(선택)</span></label>
+        <div class="field-hint">체험하기 위해 필요한 물건이나 재료를 입력해주세요</div>
+        <textarea id="f-materials" placeholder="예: 스마트폰, 충전기, A4 용지 2장&#10;여러 개는 줄을 바꿔서 쓰세요" style="min-height:70px"></textarea>
+        <div class="example-row">
+          <span class="ex-label">✨ 자주 쓰는 준비물</span>
+          <button class="ex-pill" onclick="appendEx('f-materials', '스마트폰')">스마트폰</button>
+          <button class="ex-pill" onclick="appendEx('f-materials', '노트북/컴퓨터')">노트북</button>
+          <button class="ex-pill" onclick="appendEx('f-materials', '인터넷 연결')">인터넷</button>
+          <button class="ex-pill" onclick="appendEx('f-materials', 'A4 용지')">A4 용지</button>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>필요한 프로그램 또는 앱 <span class="optional">(선택)</span></label>
+        <div class="field-hint">체험하기 위해 설치하거나 접속해야 하는 것이 있나요?</div>
+        <textarea id="f-programs" placeholder="예: 크롬 브라우저, 엔트리 (entry.org)&#10;여러 개는 줄을 바꿔서 쓰세요" style="min-height:70px"></textarea>
+        <div class="example-row">
+          <span class="ex-label">✨ 자주 쓰는 도구</span>
+          <button class="ex-pill" onclick="appendEx('f-programs', '엔트리 (entry.org)')">엔트리</button>
+          <button class="ex-pill" onclick="appendEx('f-programs', '스크래치 (scratch.mit.edu)')">스크래치</button>
+          <button class="ex-pill" onclick="appendEx('f-programs', '크롬 브라우저')">크롬</button>
+          <button class="ex-pill" onclick="appendEx('f-programs', '유튜브')">유튜브</button>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>참고 링크 및 소스 <span class="optional">(선택)</span></label>
+        <div class="field-hint">관련 웹사이트나 영상 링크가 있다면 입력해주세요</div>
+        <div class="link-rows" id="link-rows">
+          <div class="link-row">
+            <input type="url" placeholder="https://..." class="link-input">
+            <button class="del-btn" onclick="removeLink(this)">×</button>
+          </div>
+        </div>
+        <button class="add-link-btn" onclick="addLink()">+ 링크 추가하기</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── RESULT ── -->
+  <div id="result-panel">
+    <div class="step-header">
+      <div class="step-badge">🎉 완성!</div>
+      <div class="step-heading">기획서가 완성됐어요</div>
+      <div class="step-desc">저장하거나 공유할 수 있어요!</div>
+    </div>
+
+    <div class="result-actions">
+      <button class="action-btn primary-btn" onclick="saveImage()">🖼 이미지로 저장</button>
+      <button class="action-btn" onclick="showQR()">📱 QR코드 공유</button>
+      <button class="action-btn" onclick="copyURL()">🔗 링크 복사</button>
+    </div>
+
+    <div id="plan-card">
+      <div class="card-header">
+        <div class="card-tag" id="r-type">로봇</div>
+        <div class="card-title" id="r-title">제목</div>
+        <div class="card-meta">
+          <span>👤 <span id="r-team"></span></span>
+          <span>🎯 <span id="r-target"></span></span>
+          <span>⏱ <span id="r-time"></span>분</span>
+        </div>
+      </div>
+
+      <div class="card-body">
+        <div class="card-section">
+          <div class="section-title">한 줄 소개</div>
+          <div class="intro-box" id="r-intro"></div>
+        </div>
+
+        <div class="card-section">
+          <div class="section-title">만든 이유</div>
+          <div class="reason-text" id="r-reason"></div>
+        </div>
+
+        <div class="card-section" id="r-prep-section">
+          <div class="section-title">준비 자료</div>
+          <div class="prep-grid">
+            <div class="prep-box" id="r-materials-box">
+              <div class="prep-box-title">📦 준비물</div>
+              <div id="r-materials"></div>
+            </div>
+            <div class="prep-box" id="r-programs-box">
+              <div class="prep-box-title">💻 프로그램 / 앱</div>
+              <div id="r-programs"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card-section" id="r-links-section" style="display:none">
+          <div class="section-title">참고 링크</div>
+          <div class="link-list" id="r-links"></div>
+        </div>
+      </div>
+
+      <div class="card-footer">
+        <div class="card-footer-left" id="r-date"></div>
+        <div class="card-footer-logo">💡 콘텐츠 기획서</div>
+      </div>
+    </div>
+
+    <div class="edit-bar">
+      <button class="edit-link" onclick="goEdit()">✏️ 수정하기</button>
+    </div>
+  </div>
+
+</main>
+
+<div class="nav-bar" id="nav-bar">
+  <button class="btn-back" id="btn-back" onclick="goPrev()" style="display:none">← 이전</button>
+  <button class="btn-next" id="btn-next" onclick="goNext()">다음 →</button>
+</div>
+
+<!-- QR Modal -->
+<div class="modal-bg" id="qr-modal">
+  <div class="modal">
+    <h3>📱 QR코드로 공유</h3>
+    <p>스마트폰으로 스캔하면 바로 열려요!</p>
+    <div id="qr-canvas"></div>
+    <div class="url-box" onclick="copyURL(true)" id="qr-url-box"></div>
+    <p class="copy-hint" id="copy-hint" style="display:none">✅ 링크가 복사됐어요!</p>
+    <button class="modal-close" onclick="closeQR()">닫기</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+let currentStep = 1;
+let selectedType = '';
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+function selectType(btn, type) {
+  document.querySelectorAll('.tag-btn').forEach(b => b.classList.remove('selected'));
+  btn.classList.add('selected');
+  const wrap = document.getElementById('custom-type-wrap');
+  if (type === '✏️ 직접 입력') {
+    wrap.classList.add('show');
+    selectedType = '';
+  } else {
+    wrap.classList.remove('show');
+    selectedType = type;
+    document.getElementById('f-type').value = type;
+  }
+}
+
+function getType() {
+  const custom = document.getElementById('f-type-custom').value.trim();
+  return selectedType || custom;
+}
+
+function fillEx(id, val) {
+  document.getElementById(id).value = val;
+}
+function appendEx(id, val) {
+  const el = document.getElementById(id);
+  el.value = el.value ? el.value + '\n' + val : val;
+}
+
+function addLink() {
+  const row = document.createElement('div');
+  row.className = 'link-row';
+  row.innerHTML = `<input type="url" placeholder="https://..." class="link-input"><button class="del-btn" onclick="removeLink(this)">×</button>`;
+  document.getElementById('link-rows').appendChild(row);
+}
+function removeLink(btn) {
+  const rows = document.querySelectorAll('.link-row');
+  if (rows.length > 1) btn.parentElement.remove();
+  else btn.previousElementSibling.value = '';
+}
+
+function validateStep(n) {
+  if (n === 1) {
+    const title = document.getElementById('f-title').value.trim();
+    const team = document.getElementById('f-team').value.trim();
+    const type = getType();
+    const target = document.getElementById('f-target').value;
+    if (!title) { showToast('콘텐츠 제목을 입력해주세요!'); return false; }
+    if (!team) { showToast('팀 이름 / 기획자를 입력해주세요!'); return false; }
+    if (!type) { showToast('콘텐츠 유형을 선택하거나 입력해주세요!'); return false; }
+    if (!target) { showToast('대상을 선택해주세요!'); return false; }
+  }
+  if (n === 2) {
+    const intro = document.getElementById('f-intro').value.trim();
+    const reason = document.getElementById('f-reason').value.trim();
+    if (!intro) { showToast('한 줄 소개를 입력해주세요!'); return false; }
+    if (!reason) { showToast('만든 이유를 입력해주세요!'); return false; }
+  }
+  return true;
+}
+
+function goNext() {
+  if (currentStep <= 3 && !validateStep(currentStep)) return;
+  if (currentStep < 3) {
+    setStep(currentStep + 1);
+  } else {
+    buildResult();
+    setStep('r');
+  }
+}
+function goPrev() {
+  if (currentStep === 'r') setStep(3);
+  else if (currentStep > 1) setStep(currentStep - 1);
+}
+
+function setStep(n) {
+  [1,2,3].forEach(i => {
+    document.getElementById('step-'+i).classList.remove('active');
+    document.getElementById('ps-'+i).classList.remove('active','done');
+  });
+  document.getElementById('result-panel').style.display = 'none';
+  document.getElementById('result-panel').classList.remove('active');
+  document.getElementById('ps-r').classList.remove('active','done');
+
+  if (n === 'r') {
+    document.getElementById('result-panel').style.display = 'block';
+    [1,2,3].forEach(i => document.getElementById('ps-'+i).classList.add('done'));
+    document.getElementById('ps-r').classList.add('active');
+    document.getElementById('nav-bar').style.display = 'none';
+  } else {
+    document.getElementById('step-'+n).classList.add('active');
+    document.getElementById('ps-'+n).classList.add('active');
+    for (let i = 1; i < n; i++) document.getElementById('ps-'+i).classList.add('done');
+    document.getElementById('nav-bar').style.display = 'flex';
+    document.getElementById('btn-back').style.display = n > 1 ? 'block' : 'none';
+    document.getElementById('btn-next').textContent = n === 3 ? '🎉 완성하기' : '다음 →';
+  }
+  currentStep = n;
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function buildResult() {
+  const type = getType();
+  const materials = document.getElementById('f-materials').value.trim();
+  const programs = document.getElementById('f-programs').value.trim();
+  const links = [...document.querySelectorAll('.link-input')].map(i => i.value.trim()).filter(Boolean);
+
+  document.getElementById('r-type').textContent = type;
+  document.getElementById('r-title').textContent = document.getElementById('f-title').value.trim();
+  document.getElementById('r-team').textContent = document.getElementById('f-team').value.trim();
+  document.getElementById('r-target').textContent = document.getElementById('f-target').value;
+  document.getElementById('r-time').textContent = document.getElementById('f-time').value;
+  document.getElementById('r-intro').textContent = document.getElementById('f-intro').value.trim();
+  document.getElementById('r-reason').textContent = document.getElementById('f-reason').value.trim();
+
+  const mkItems = (text) => {
+    if (!text) return '<span style="color:#9CA3AF;font-size:12px">없음</span>';
+    return text.split('\n').filter(Boolean).map(l =>
+      `<div class="prep-item">${l.trim()}</div>`
+    ).join('');
+  };
+  document.getElementById('r-materials').innerHTML = mkItems(materials);
+  document.getElementById('r-programs').innerHTML = mkItems(programs);
+
+  const linksEl = document.getElementById('r-links');
+  const linksSection = document.getElementById('r-links-section');
+  if (links.length) {
+    linksEl.innerHTML = links.map(l =>
+      `<a class="link-item" href="${l}" target="_blank">🔗 ${l}</a>`
+    ).join('');
+    linksSection.style.display = 'block';
+  } else {
+    linksSection.style.display = 'none';
+  }
+
+  const now = new Date();
+  document.getElementById('r-date').textContent =
+    `${now.getFullYear()}.${String(now.getMonth()+1).padStart(2,'0')}.${String(now.getDate()).padStart(2,'0')} 작성`;
+
+  saveToURL();
+}
+
+function saveToURL() {
+  const data = {
+    t: document.getElementById('f-title').value.trim(),
+    tm: document.getElementById('f-team').value.trim(),
+    ty: getType(),
+    tg: document.getElementById('f-target').value,
+    ti: document.getElementById('f-time').value,
+    i: document.getElementById('f-intro').value.trim(),
+    r: document.getElementById('f-reason').value.trim(),
+    m: document.getElementById('f-materials').value.trim(),
+    p: document.getElementById('f-programs').value.trim(),
+    l: [...document.querySelectorAll('.link-input')].map(x=>x.value.trim()).filter(Boolean)
+  };
+  const encoded = btoa(encodeURIComponent(JSON.stringify(data)));
+  const url = window.location.href.split('?')[0] + '?d=' + encoded;
+  history.replaceState(null, '', url);
+}
+
+function loadFromURL() {
+  const params = new URLSearchParams(window.location.search);
+  const d = params.get('d');
+  if (!d) return;
+  try {
+    const data = JSON.parse(decodeURIComponent(atob(d)));
+    document.getElementById('f-title').value = data.t || '';
+    document.getElementById('f-team').value = data.tm || '';
+    document.getElementById('f-time').value = data.ti || '10';
+    document.getElementById('f-target').value = data.tg || '';
+    document.getElementById('f-intro').value = data.i || '';
+    document.getElementById('f-reason').value = data.r || '';
+    document.getElementById('f-materials').value = data.m || '';
+    document.getElementById('f-programs').value = data.p || '';
+
+    if (data.ty) {
+      const known = ['🤖 로봇','💻 웹 앱'];
+      if (known.includes(data.ty)) {
+        document.querySelectorAll('.tag-btn').forEach(b => {
+          if (b.textContent.trim() === data.ty) selectType(b, data.ty);
+        });
+      } else {
+        document.querySelectorAll('.tag-btn').forEach(b => {
+          if (b.textContent.includes('직접')) selectType(b, '✏️ 직접 입력');
+        });
+        document.getElementById('f-type-custom').value = data.ty;
+      }
+    }
+    if (data.l && data.l.length) {
+      const rows = document.getElementById('link-rows');
+      rows.innerHTML = '';
+      data.l.forEach(url => {
+        const row = document.createElement('div');
+        row.className = 'link-row';
+        row.innerHTML = `<input type="url" class="link-input" value="${url}"><button class="del-btn" onclick="removeLink(this)">×</button>`;
+        rows.appendChild(row);
+      });
+    }
+
+    buildResult();
+    setStep('r');
+  } catch(e) { console.log('URL 파싱 오류', e); }
+}
+
+function saveImage() {
+  showToast('이미지 저장 중...');
+  const card = document.getElementById('plan-card');
+  html2canvas(card, { scale: 2, useCORS: true, backgroundColor: '#ffffff' }).then(canvas => {
+    const a = document.createElement('a');
+    a.download = '콘텐츠기획서_' + document.getElementById('f-title').value.trim() + '.png';
+    a.href = canvas.toDataURL('image/png');
+    a.click();
+    showToast('✅ 이미지가 저장됐어요!');
+  });
+}
+
+let qrGenerated = false;
+function showQR() {
+  const url = window.location.href;
+  document.getElementById('qr-url-box').textContent = url;
+  if (!qrGenerated) {
+    document.getElementById('qr-canvas').innerHTML = '';
+    new QRCode(document.getElementById('qr-canvas'), {
+      text: url, width: 180, height: 180,
+      colorDark: '#1E1B4B', colorLight: '#ffffff',
+      correctLevel: QRCode.CorrectLevel.M
+    });
+    qrGenerated = true;
+  }
+  document.getElementById('qr-modal').classList.add('open');
+}
+function closeQR() {
+  document.getElementById('qr-modal').classList.remove('open');
+  document.getElementById('copy-hint').style.display = 'none';
+}
+function copyURL(inModal) {
+  navigator.clipboard.writeText(window.location.href).then(() => {
+    if (inModal) {
+      document.getElementById('copy-hint').style.display = 'block';
+    } else {
+      showToast('🔗 링크가 복사됐어요!');
+    }
+  });
+}
+function goEdit() {
+  setStep(1);
+}
+
+window.addEventListener('load', loadFromURL);
+</script>
+</body>
+</html>
